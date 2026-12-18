@@ -1,0 +1,99 @@
+@host = http://localhost:3000/v1/equipments
+
+### 1. GET ปกติ
+GET {{host}}?page=1&limit=10
+
+### 2. POST ปกติ
+POST {{host}}
+Content-Type: application/json
+
+{
+  "name": "ลูกฟุตบอล",
+  "category": "sports",
+  "status": "available",
+  "pricePerDay": 50,
+  "year": 2567
+}
+
+### 3. ผิด 1: page เป็น 0
+GET {{host}}?page=0
+
+### 4. ผิด 2: limit เกิน 50
+GET {{host}}?limit=100
+
+### 5. ผิด 3: category ผิด enum
+GET {{host}}?category=invalid_cat
+
+### 6. ผิด 4: name ว่างเปล่า / เกิน 120 ตัวอักษร
+POST {{host}}
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "category": "sports",
+  "status": "available",
+  "pricePerDay": 50,
+  "year": 2567
+}
+
+### 7. ผิด 5: pricePerDay ติดลบ
+POST {{host}}
+Content-Type: application/json
+
+{
+  "name": "ไม้แบดมินตัน",
+  "category": "sports",
+  "status": "available",
+  "pricePerDay": -10,
+  "year": 2567
+}
+
+### 8. ผิด 6: year นอกช่วง 2550-2569
+POST {{host}}
+Content-Type: application/json
+
+{
+  "name": "โปรเจกเตอร์",
+  "category": "audio-visual",
+  "status": "available",
+  "pricePerDay": 200,
+  "year": 2540
+}
+
+### 9. ผิด 7: status เป็น repair แต่ pricePerDay ไม่ใช่ 0
+POST {{host}}
+Content-Type: application/json
+
+{
+  "name": "กล้อง DSLR",
+  "category": "audio-visual",
+  "status": "repair",
+  "pricePerDay": 150,
+  "year": 2568
+}
+
+### 10. ผิด 8: แอบส่ง id และคีย์เกินใน POST
+POST {{host}}
+Content-Type: application/json
+
+{
+  "id": 999,
+  "name": "ขาตั้งกล้อง",
+  "category": "audio-visual",
+  "status": "available",
+  "pricePerDay": 50,
+  "year": 2568,
+  "extraField": true
+}
+
+### 11. ผิด 9: PATCH body ว่าง {}
+PATCH {{host}}/1
+Content-Type: application/json
+
+{}
+
+### 12. GET :id ผิดรูปแบบ ParseIntPipe
+GET {{host}}/abc
+
+### 13. DELETE ปกติ
+DELETE {{host}}/1

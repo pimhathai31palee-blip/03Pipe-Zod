@@ -1,21 +1,25 @@
 import {
-  BadRequestException,
-  Body,
   Controller,
-  Delete,
   Get,
-  HttpCode,
-  Param,
-  ParseIntPipe,
-  Patch,
   Post,
+  Patch,
+  Delete,
+  Param,
   Query,
+  Body,
+  ParseIntPipe,
+  HttpCode,
 } from '@nestjs/common';
-import { CreateMenuDto } from './dto/create-menu.dto';
-import { UpdateMenuDto } from './dto/update-menu.dto';
 import { MenusService } from './menus.service';
-
-const MAX_LIMIT = 50;
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import {
+  CreateMenuSchema,
+  UpdateMenuSchema,
+  QueryMenusSchema,
+  type CreateMenuDto,
+  type UpdateMenuDto,
+  type QueryMenusDto,
+} from './schemas/menu.schema';
 
 @Controller({ path: 'menus', version: '1' })
 export class MenusController {
@@ -23,50 +27,14 @@ export class MenusController {
 
   @Get()
   findAll(
-    @Query('shop') shop?: string,
-    @Query('maxPrice') maxPrice?: string,
-    @Query('page') page = '1',
-    @Query('limit') limit = '10',
+    @Query(new ZodValidationPipe(QueryMenusSchema)) query: QueryMenusDto,
   ) {
-    const pageNumber = Number(page);
-    const limitNumber = Number(limit);
-
-    if (!Number.isInteger(pageNumber) || pageNumber < 1) {
-      throw new BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
-    }
-
-    if (
-      !Number.isInteger(limitNumber) ||
-      limitNumber < 1 ||
-      limitNumber > MAX_LIMIT
-    ) {
-      throw new BadRequestException(
-        `limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`,
-      );
-    }
-
-    let maxPriceNumber: number | undefined;
-    if (maxPrice !== undefined) {
-      maxPriceNumber = Number(maxPrice);
-      if (!Number.isInteger(maxPriceNumber) || maxPriceNumber < 0) {
-        throw new BadRequestException('maxPrice ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป');
-      }
-    }
-
     return this.menusService.findAll(
-      shop,
-      maxPriceNumber,
-      pageNumber,
-      limitNumber,
+      query.category,
+      query.maxPrice,
+      query.page,
+      query.limit,
     );
-  }
-
-  @Get('search')
-  search(@Query('q') q?: string) {
-    if (!q || q.trim() === '') {
-      throw new BadRequestException('ต้องระบุพารามิเตอร์ q ใน Query String');
-    }
-    return { data: this.menusService.search(q) };
   }
 
   @Get(':id')
@@ -75,12 +43,15 @@ export class MenusController {
   }
 
   @Post()
-  create(@Body() dto: CreateMenuDto) {
+  create(@Body(new ZodValidationPipe(CreateMenuSchema)) dto: CreateMenuDto) {
     return this.menusService.create(dto);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateMenuDto) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(UpdateMenuSchema)) dto: UpdateMenuDto,
+  ) {
     return this.menusService.update(id, dto);
   }
 

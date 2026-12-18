@@ -1,10 +1,9 @@
 import { BooksService } from './books.service';
-import { CreateBookDto } from './dto/create-book.dto';
-import { UpdateBookDto } from './dto/update-book.dto';
+import { type CreateBookDto, type UpdateBookDto, type QueryBooksDto, type SearchBooksDto } from './schemas/book.schema';
 export declare class BooksController {
     private readonly booksService;
     constructor(booksService: BooksService);
-    findAll(category?: string, page?: string, limit?: string): {
+    findAll(query: QueryBooksDto): {
         data: import("./books.data").Book[];
         meta: {
             page: number;
@@ -13,7 +12,7 @@ export declare class BooksController {
             totalPages: number;
         };
     };
-    search(q?: string): {
+    search(query: SearchBooksDto): {
         data: import("./books.data").Book[];
     };
     findOne(id: number): import("./books.data").Book;

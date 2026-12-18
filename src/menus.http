@@ -1,0 +1,108 @@
+@host = http://localhost:3000/v1/menus
+
+### 1. GET ปกติ
+GET {{host}}?shop=ครัวป้าแดง&maxPrice=100&page=1&limit=10
+
+### 2. POST ปกติ
+POST {{host}}
+Content-Type: application/json
+
+{
+  "name": "ข้าวหมูแดง",
+  "shop": "ครัวป้าแดง",
+  "category": "rice",
+  "price": 60,
+  "spicyLevel": 1
+}
+
+### 3. ผิด 1: price ต่ำกว่า 10
+POST {{host}}
+Content-Type: application/json
+
+{
+  "name": "น้ำเปล่า",
+  "shop": "คาเฟ่ต้นไม้",
+  "category": "drink",
+  "price": 5,
+  "spicyLevel": 0
+}
+
+### 4. ผิด 2: price เกิน 500
+POST {{host}}
+Content-Type: application/json
+
+{
+  "name": "ชุดอาหารพิเศษ",
+  "shop": "ครัวป้าแดง",
+  "category": "rice",
+  "price": 650,
+  "spicyLevel": 2
+}
+
+### 5. ผิด 3: spicyLevel เกิน 5
+POST {{host}}
+Content-Type: application/json
+
+{
+  "name": "ก๋วยเตี๋ยวต้มยำ",
+  "shop": "ก๋วยเตี๋ยวเรือลุงสม",
+  "category": "noodle",
+  "price": 55,
+  "spicyLevel": 6
+}
+
+### 6. ผิด 4: category เป็น drink แต่ spicyLevel ไม่ใช่ 0
+POST {{host}}
+Content-Type: application/json
+
+{
+  "name": "ชาไทยเย็น",
+  "shop": "คาเฟ่ต้นไม้",
+  "category": "drink",
+  "price": 35,
+  "spicyLevel": 2
+}
+
+### 7. ผิด 5: category เป็น dessert แต่ spicyLevel ไม่ใช่ 0
+POST {{host}}
+Content-Type: application/json
+
+{
+  "name": "บัวลอยไข่หวาน",
+  "shop": "ขนมหวานแม่นวล",
+  "category": "dessert",
+  "price": 30,
+  "spicyLevel": 1
+}
+
+### 8. ผิด 6: maxPrice ติดลบ
+GET {{host}}?maxPrice=-10
+
+### 9. ผิด 7: category ใน query ผิด enum
+GET {{host}}?category=snack
+
+### 10. ผิด 8: แอบส่ง id ใน POST
+POST {{host}}
+Content-Type: application/json
+
+{
+  "id": 99,
+  "name": "ข้าวไข่เจียว",
+  "shop": "ครัวป้าแดง",
+  "category": "rice",
+  "price": 40,
+  "spicyLevel": 0
+}
+
+### 11. ผิด 9: PATCH body ว่าง {}
+PATCH {{host}}/1
+Content-Type: application/json
+
+{}
+
+### 12. GET :id ผิดรูปแบบ ParseIntPipe
+GET {{host}}/abc
+
+### 13. DELETE ปกติ
+DELETE {{host}}/1
+

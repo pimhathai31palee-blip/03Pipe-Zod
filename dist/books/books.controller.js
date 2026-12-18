@@ -15,32 +15,18 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.BooksController = void 0;
 const common_1 = require("@nestjs/common");
 const books_service_1 = require("./books.service");
-const create_book_dto_1 = require("./dto/create-book.dto");
-const update_book_dto_1 = require("./dto/update-book.dto");
-const MAX_LIMIT = 50;
+const zod_validation_pipe_1 = require("../common/pipes/zod-validation.pipe");
+const book_schema_1 = require("./schemas/book.schema");
 let BooksController = class BooksController {
     booksService;
     constructor(booksService) {
         this.booksService = booksService;
     }
-    findAll(category, page = '1', limit = '10') {
-        const pageNumber = Number(page);
-        const limitNumber = Number(limit);
-        if (!Number.isInteger(pageNumber) || pageNumber < 1) {
-            throw new common_1.BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
-        }
-        if (!Number.isInteger(limitNumber) ||
-            limitNumber < 1 ||
-            limitNumber > MAX_LIMIT) {
-            throw new common_1.BadRequestException(`limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`);
-        }
-        return this.booksService.findAll(category, pageNumber, limitNumber);
+    findAll(query) {
+        return this.booksService.findAll(query.category, query.page, query.limit);
     }
-    search(q) {
-        if (!q || q.trim() === '') {
-            throw new common_1.BadRequestException('ต้องระบุพารามิเตอร์ q ใน Query String');
-        }
-        return { data: this.booksService.search(q) };
+    search(query) {
+        return { data: this.booksService.search(query.q) };
     }
     findOne(id) {
         return this.booksService.findOne(id);
@@ -58,18 +44,16 @@ let BooksController = class BooksController {
 exports.BooksController = BooksController;
 __decorate([
     (0, common_1.Get)(),
-    __param(0, (0, common_1.Query)('category')),
-    __param(1, (0, common_1.Query)('page')),
-    __param(2, (0, common_1.Query)('limit')),
+    __param(0, (0, common_1.Query)(new zod_validation_pipe_1.ZodValidationPipe(book_schema_1.QueryBooksSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], BooksController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)('search'),
-    __param(0, (0, common_1.Query)('q')),
+    __param(0, (0, common_1.Query)(new zod_validation_pipe_1.ZodValidationPipe(book_schema_1.SearchBooksSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], BooksController.prototype, "search", null);
 __decorate([
@@ -81,17 +65,17 @@ __decorate([
 ], BooksController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Post)(),
-    __param(0, (0, common_1.Body)()),
+    __param(0, (0, common_1.Body)(new zod_validation_pipe_1.ZodValidationPipe(book_schema_1.CreateBookSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_book_dto_1.CreateBookDto]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], BooksController.prototype, "create", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __param(1, (0, common_1.Body)()),
+    __param(1, (0, common_1.Body)(new zod_validation_pipe_1.ZodValidationPipe(book_schema_1.UpdateBookSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, update_book_dto_1.UpdateBookDto]),
+    __metadata("design:paramtypes", [Number, Object]),
     __metadata("design:returntype", void 0)
 ], BooksController.prototype, "update", null);
 __decorate([

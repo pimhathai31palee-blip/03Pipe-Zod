@@ -1,0 +1,117 @@
+@host = http://localhost:3000/v1/bookings
+
+### 1. GET ปกติ
+GET {{host}}?room=R301&date=2026-12-09&page=1&limit=10
+
+### 2. POST ปกติ
+POST {{host}}
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "Pimhathai Palee",
+  "date": "2026-12-20",
+  "startHour": 14,
+  "hours": 3
+}
+
+### 3. ผิด 1: room ไม่อยู่ใน R301, R302, R401, R402
+POST {{host}}
+Content-Type: application/json
+
+{
+  "room": "R999",
+  "bookedBy": "Somchai",
+  "date": "2026-12-20",
+  "startHour": 10,
+  "hours": 2
+}
+
+### 4. ผิด 2: รูปแบบวันที่ผิด
+POST {{host}}
+Content-Type: application/json
+
+{
+  "room": "R302",
+  "bookedBy": "Somchai",
+  "date": "20-12-2026",
+  "startHour": 10,
+  "hours": 2
+}
+
+### 5. ผิด 3: วันที่ไม่มีอยู่จริงในปฏิทิน (2026-02-31)
+POST {{host}}
+Content-Type: application/json
+
+{
+  "room": "R401",
+  "bookedBy": "Somchai",
+  "date": "2026-02-31",
+  "startHour": 10,
+  "hours": 2
+}
+
+### 6. ผิด 4: startHour นอกช่วง 8-18
+POST {{host}}
+Content-Type: application/json
+
+{
+  "room": "R402",
+  "bookedBy": "Somchai",
+  "date": "2026-12-20",
+  "startHour": 7,
+  "hours": 2
+}
+
+### 7. ผิด 5: hours เกิน 4
+POST {{host}}
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "Somchai",
+  "date": "2026-12-20",
+  "startHour": 10,
+  "hours": 5
+}
+
+### 8. ผิด 6: startHour + hours เกิน 20 (18 + 3 = 21)
+POST {{host}}
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "Somchai",
+  "date": "2026-12-20",
+  "startHour": 18,
+  "hours": 3
+}
+
+### 9. ผิด 7: Query date ผิดใน GET
+GET {{host}}?date=2026-02-31
+
+### 10. ผิด 8: แอบส่ง id และคีย์เกินใน POST
+POST {{host}}
+Content-Type: application/json
+
+{
+  "id": 5,
+  "room": "R301",
+  "bookedBy": "Somchai",
+  "date": "2026-12-20",
+  "startHour": 10,
+  "hours": 2,
+  "extra": "not-allowed"
+}
+
+### 11. ผิด 9: PATCH body ว่าง {}
+PATCH {{host}}/1
+Content-Type: application/json
+
+{}
+
+### 12. GET :id ผิดรูปแบบ ParseIntPipe
+GET {{host}}/abc
+
+### 13. DELETE ปกติ
+DELETE {{host}}/1

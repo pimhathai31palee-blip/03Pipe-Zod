@@ -14,42 +14,16 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EquipmentsController = void 0;
 const common_1 = require("@nestjs/common");
-const create_equipment_dto_1 = require("./dto/create-equipment.dto");
-const update_equipment_dto_1 = require("./dto/update-equipment.dto");
 const equipments_service_1 = require("./equipments.service");
-const MAX_LIMIT = 50;
-const ALLOWED_TYPES = ['camera', 'laptop', 'sensor', 'projector'];
-const ALLOWED_STATUSES = ['available', 'borrowed', 'repair'];
+const zod_validation_pipe_1 = require("../common/pipes/zod-validation.pipe");
+const equipment_schema_1 = require("./schemas/equipment.schema");
 let EquipmentsController = class EquipmentsController {
     equipmentsService;
     constructor(equipmentsService) {
         this.equipmentsService = equipmentsService;
     }
-    findAll(type, status, page = '1', limit = '10') {
-        const pageNumber = Number(page);
-        const limitNumber = Number(limit);
-        if (!Number.isInteger(pageNumber) || pageNumber < 1) {
-            throw new common_1.BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
-        }
-        if (!Number.isInteger(limitNumber) ||
-            limitNumber < 1 ||
-            limitNumber > MAX_LIMIT) {
-            throw new common_1.BadRequestException(`limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`);
-        }
-        if (type !== undefined && !ALLOWED_TYPES.includes(type)) {
-            throw new common_1.BadRequestException(`type ต้องเป็นหนึ่งใน: ${ALLOWED_TYPES.join(', ')}`);
-        }
-        if (status !== undefined &&
-            !ALLOWED_STATUSES.includes(status)) {
-            throw new common_1.BadRequestException(`status ต้องเป็นหนึ่งใน: ${ALLOWED_STATUSES.join(', ')}`);
-        }
-        return this.equipmentsService.findAll(type, status, pageNumber, limitNumber);
-    }
-    search(q) {
-        if (!q || q.trim() === '') {
-            throw new common_1.BadRequestException('ต้องระบุพารามิเตอร์ q ใน Query String');
-        }
-        return { data: this.equipmentsService.search(q) };
+    findAll(query) {
+        return this.equipmentsService.findAll(query.type, query.status, query.page, query.limit);
     }
     findOne(id) {
         return this.equipmentsService.findOne(id);
@@ -67,21 +41,11 @@ let EquipmentsController = class EquipmentsController {
 exports.EquipmentsController = EquipmentsController;
 __decorate([
     (0, common_1.Get)(),
-    __param(0, (0, common_1.Query)('type')),
-    __param(1, (0, common_1.Query)('status')),
-    __param(2, (0, common_1.Query)('page')),
-    __param(3, (0, common_1.Query)('limit')),
+    __param(0, (0, common_1.Query)(new zod_validation_pipe_1.ZodValidationPipe(equipment_schema_1.QueryEquipmentsSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, Object, Object]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], EquipmentsController.prototype, "findAll", null);
-__decorate([
-    (0, common_1.Get)('search'),
-    __param(0, (0, common_1.Query)('q')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", void 0)
-], EquipmentsController.prototype, "search", null);
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
@@ -91,17 +55,17 @@ __decorate([
 ], EquipmentsController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Post)(),
-    __param(0, (0, common_1.Body)()),
+    __param(0, (0, common_1.Body)(new zod_validation_pipe_1.ZodValidationPipe(equipment_schema_1.CreateEquipmentSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_equipment_dto_1.CreateEquipmentDto]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], EquipmentsController.prototype, "create", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __param(1, (0, common_1.Body)()),
+    __param(1, (0, common_1.Body)(new zod_validation_pipe_1.ZodValidationPipe(equipment_schema_1.UpdateEquipmentSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, update_equipment_dto_1.UpdateEquipmentDto]),
+    __metadata("design:paramtypes", [Number, Object]),
     __metadata("design:returntype", void 0)
 ], EquipmentsController.prototype, "update", null);
 __decorate([

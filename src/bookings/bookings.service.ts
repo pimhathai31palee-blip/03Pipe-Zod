@@ -1,3 +1,5 @@
+// จัดการข้อมูลการจอง ค้นหาจากชื่อผู้จอง ดูรายตัว แก้ไข ลบ
+
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Booking, BookingRoom, bookings } from './bookings.data';
 

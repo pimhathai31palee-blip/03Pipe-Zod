@@ -1,77 +1,41 @@
 import {
-  BadRequestException,
-  Body,
   Controller,
-  Delete,
   Get,
-  HttpCode,
-  Param,
-  ParseIntPipe,
-  Patch,
   Post,
+  Patch,
+  Delete,
+  Param,
   Query,
+  Body,
+  ParseIntPipe,
+  HttpCode,
 } from '@nestjs/common';
-import { BookingRoom } from './bookings.data';
-import { CreateBookingDto } from './dto/create-booking.dto';
-import { UpdateBookingDto } from './dto/update-booking.dto';
 import { BookingsService } from './bookings.service';
-
-const MAX_LIMIT = 50;
-const ALLOWED_ROOMS: BookingRoom[] = ['R301', 'R302', 'R401', 'R402'];
-const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import {
+  CreateBookingSchema,
+  UpdateBookingSchema,
+  QueryBookingsSchema,
+  type CreateBookingDto,
+  type UpdateBookingDto,
+  type QueryBookingsDto,
+} from './schemas/booking.schema';
 
 @Controller({ path: 'bookings', version: '1' })
 export class BookingsController {
   constructor(private readonly bookingsService: BookingsService) {}
 
+  // รับค่าQuery และส่งค่าที่พร้อมใช้งาน
   @Get()
   findAll(
-    @Query('room') room?: string,
-    @Query('date') date?: string,
-    @Query('page') page = '1',
-    @Query('limit') limit = '10',
+    @Query(new ZodValidationPipe(QueryBookingsSchema)) query: QueryBookingsDto,
   ) {
-    const pageNumber = Number(page);
-    const limitNumber = Number(limit);
-
-    if (!Number.isInteger(pageNumber) || pageNumber < 1) {
-      throw new BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
-    }
-
-    if (
-      !Number.isInteger(limitNumber) ||
-      limitNumber < 1 ||
-      limitNumber > MAX_LIMIT
-    ) {
-      throw new BadRequestException(
-        `limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`,
-      );
-    }
-
-    if (room !== undefined && !ALLOWED_ROOMS.includes(room as BookingRoom)) {
-      throw new BadRequestException(
-        `room ต้องเป็นหนึ่งใน: ${ALLOWED_ROOMS.join(', ')}`,
-      );
-    }
-
-    if (date !== undefined && !DATE_REGEX.test(date)) {
-      throw new BadRequestException('date ต้องอยู่ในรูปแบบ YYYY-MM-DD');
-    }
-
     return this.bookingsService.findAll(
-      room as BookingRoom | undefined,
-      date,
-      pageNumber,
-      limitNumber,
+      query.room,
+      query.date,
+      query.page,
+      query.limit,
     );
-  }
-
-  @Get('search')
-  search(@Query('q') q?: string) {
-    if (!q || q.trim() === '') {
-      throw new BadRequestException('ต้องระบุพารามิเตอร์ q ใน Query String');
-    }
-    return { data: this.bookingsService.search(q) };
   }
 
   @Get(':id')
@@ -80,24 +44,17 @@ export class BookingsController {
   }
 
   @Post()
-  create(@Body() dto: CreateBookingDto) {
-    if (!Number.isInteger(dto.startHour) || dto.startHour < 8 || dto.startHour > 18) {
-      throw new BadRequestException('startHour ต้องเป็นจำนวนเต็มตั้งแต่ 8 ถึง 18');
-    }
+  create(
+    @Body(new ZodValidationPipe(CreateBookingSchema)) dto: CreateBookingDto,
+  ) {
     return this.bookingsService.create(dto);
   }
 
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateBookingDto,
+    @Body(new ZodValidationPipe(UpdateBookingSchema)) dto: UpdateBookingDto,
   ) {
-    if (
-      dto.startHour !== undefined &&
-      (!Number.isInteger(dto.startHour) || dto.startHour < 8 || dto.startHour > 18)
-    ) {
-      throw new BadRequestException('startHour ต้องเป็นจำนวนเต็มตั้งแต่ 8 ถึง 18');
-    }
     return this.bookingsService.update(id, dto);
   }
 

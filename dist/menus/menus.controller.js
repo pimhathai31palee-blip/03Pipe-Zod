@@ -14,40 +14,16 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MenusController = void 0;
 const common_1 = require("@nestjs/common");
-const create_menu_dto_1 = require("./dto/create-menu.dto");
-const update_menu_dto_1 = require("./dto/update-menu.dto");
 const menus_service_1 = require("./menus.service");
-const MAX_LIMIT = 50;
+const zod_validation_pipe_1 = require("../common/pipes/zod-validation.pipe");
+const menu_schema_1 = require("./schemas/menu.schema");
 let MenusController = class MenusController {
     menusService;
     constructor(menusService) {
         this.menusService = menusService;
     }
-    findAll(shop, maxPrice, page = '1', limit = '10') {
-        const pageNumber = Number(page);
-        const limitNumber = Number(limit);
-        if (!Number.isInteger(pageNumber) || pageNumber < 1) {
-            throw new common_1.BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
-        }
-        if (!Number.isInteger(limitNumber) ||
-            limitNumber < 1 ||
-            limitNumber > MAX_LIMIT) {
-            throw new common_1.BadRequestException(`limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`);
-        }
-        let maxPriceNumber;
-        if (maxPrice !== undefined) {
-            maxPriceNumber = Number(maxPrice);
-            if (!Number.isInteger(maxPriceNumber) || maxPriceNumber < 0) {
-                throw new common_1.BadRequestException('maxPrice ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป');
-            }
-        }
-        return this.menusService.findAll(shop, maxPriceNumber, pageNumber, limitNumber);
-    }
-    search(q) {
-        if (!q || q.trim() === '') {
-            throw new common_1.BadRequestException('ต้องระบุพารามิเตอร์ q ใน Query String');
-        }
-        return { data: this.menusService.search(q) };
+    findAll(query) {
+        return this.menusService.findAll(query.category, query.maxPrice, query.page, query.limit);
     }
     findOne(id) {
         return this.menusService.findOne(id);
@@ -65,21 +41,11 @@ let MenusController = class MenusController {
 exports.MenusController = MenusController;
 __decorate([
     (0, common_1.Get)(),
-    __param(0, (0, common_1.Query)('shop')),
-    __param(1, (0, common_1.Query)('maxPrice')),
-    __param(2, (0, common_1.Query)('page')),
-    __param(3, (0, common_1.Query)('limit')),
+    __param(0, (0, common_1.Query)(new zod_validation_pipe_1.ZodValidationPipe(menu_schema_1.QueryMenusSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, Object, Object]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], MenusController.prototype, "findAll", null);
-__decorate([
-    (0, common_1.Get)('search'),
-    __param(0, (0, common_1.Query)('q')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", void 0)
-], MenusController.prototype, "search", null);
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
@@ -89,17 +55,17 @@ __decorate([
 ], MenusController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Post)(),
-    __param(0, (0, common_1.Body)()),
+    __param(0, (0, common_1.Body)(new zod_validation_pipe_1.ZodValidationPipe(menu_schema_1.CreateMenuSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_menu_dto_1.CreateMenuDto]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], MenusController.prototype, "create", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __param(1, (0, common_1.Body)()),
+    __param(1, (0, common_1.Body)(new zod_validation_pipe_1.ZodValidationPipe(menu_schema_1.UpdateMenuSchema))),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, update_menu_dto_1.UpdateMenuDto]),
+    __metadata("design:paramtypes", [Number, Object]),
     __metadata("design:returntype", void 0)
 ], MenusController.prototype, "update", null);
 __decorate([
